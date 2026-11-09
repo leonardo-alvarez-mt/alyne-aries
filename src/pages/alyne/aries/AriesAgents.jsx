@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, ShieldCheck, X } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/table';
 import { selectChevronClass } from '../../../components/ui/selectField';
@@ -8,7 +8,6 @@ import { useAries } from './AriesContext';
 import { REGISTRY_SUMMARY, agentHealth, oldestPendingDays } from './agents/agentRegistryData';
 import { VISIBILITY_OPTIONS } from './ariesData';
 import { GovernanceHeader, HealthLabel, Initials, StepTrack, focusRing } from './agents/agentRegistryUi';
-import WorkflowDesigner from './agents/WorkflowDesigner';
 
 const OLD_APPROVAL_DAYS = 7;
 
@@ -45,8 +44,10 @@ export default function AriesAgents() {
   const selectedId = searchParams.get('agent');
   const designId = searchParams.get('design');
   const selected = registryAgents.find((agent) => agent.id === selectedId && !agent.graph) ?? null;
-  const designAgent =
-    registryAgents.find((agent) => agent.graph && (agent.id === designId || agent.id === selectedId)) ?? null;
+
+  if (designId) {
+    return <Navigate to={`/aries/agents/${designId}/flow`} replace />;
+  }
 
   const selectAgent = (id) => {
     const next = new URLSearchParams(searchParams);
@@ -57,17 +58,7 @@ export default function AriesAgents() {
   };
 
   const openDesign = (id) => {
-    const next = new URLSearchParams(searchParams);
-    next.delete('agent');
-    next.set('design', id);
-    setSearchParams(next, { replace: true });
-  };
-
-  const closeDesign = () => {
-    const next = new URLSearchParams(searchParams);
-    next.delete('design');
-    next.delete('agent');
-    setSearchParams(next, { replace: true });
+    navigate(`/aries/agents/${id}/flow`);
   };
 
   const visible = useMemo(() => {
@@ -124,8 +115,6 @@ export default function AriesAgents() {
     { id: 'oldest', label: 'Oldest pending', count: 1 },
     { id: 'failed', label: 'Failed', count: registryAgents.filter((agent) => agent.lastRunOutcome === 'failed').length },
   ];
-
-  if (designAgent) return <WorkflowDesigner agent={designAgent} onBack={closeDesign} />;
 
   return (
     <div className="h-full overflow-y-auto bg-[#f8fafc] px-8 pb-10 pt-16">

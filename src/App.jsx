@@ -10,6 +10,7 @@ import AriesSkills from './pages/alyne/aries/AriesSkills';
 import AriesKnowledge from './pages/alyne/aries/AriesKnowledge';
 import AriesAdmin from './pages/alyne/aries/AriesAdmin';
 import AriesHistory from './pages/alyne/aries/AriesHistory';
+import WorkflowDesignerPage from './pages/alyne/aries/agents/WorkflowDesignerPage';
 import GovernanceControls from './pages/alyne/GovernanceControls';
 import GovernanceControlSets from './pages/alyne/GovernanceControlSets';
 import GovernanceControlSetDetails from './pages/alyne/GovernanceControlSetDetails';
@@ -85,6 +86,8 @@ export default function App() {
                 </ShellFrame>
               }
             />
+
+            <Route path="aries/agents/:agentId/flow" element={<WorkflowDesignerPage />} />
 
             <Route
               path="aries"
